@@ -1,16 +1,16 @@
-#version 120
-//
-// pass1.frag
-//
-
-varying vec4 ambient;                                                 // ŠÂ‹«Œõ‚Ì”½ËŒõ A
-varying vec4 diffuse;                                                 // ŠgU”½ËŒõ D
-varying vec4 specular;                                                // ‹¾–Ê”½ËŒõ S
-
-void main(void)
-{
-  gl_FragColor = diffuse + specular + ambient;
-  //gl_FragData[0] = diffuse;
-  //gl_FragData[1] = specular;
-  //gl_FragData[2] = ambient;
-}
+#version 120
+//
+// pass1.frag
+//
+
+varying vec4 ambient;                                                 // ç’°å¢ƒå…‰ã®åå°„å…‰ A
+varying vec4 diffuse;                                                 // æ‹¡æ•£åå°„å…‰ D
+varying vec4 specular;                                                // é¡é¢åå°„å…‰ S
+
+void main(void)
+{
+  gl_FragColor = diffuse + specular + ambient;
+  //gl_FragData[0] = diffuse;
+  //gl_FragData[1] = specular;
+  //gl_FragData[2] = ambient;
+}

@@ -1,40 +1,45 @@
-#
-# for Linux
-#
-core
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
 *.o
-*~
-a.out
-mrt0
-#
-# for Mac
-#
-.DS_Store
-build/
-*.xcodeproj/*
-!project.pbxproj
-*.xcuserdatad/
-DerivedData/
-#
-# for Windows
-#
-Debug/
-ipch/
-Thumbs.db
 *.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
 *.dll
-!freeglut.dll
-!glew32.dll
-*.ncb
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
 *.lib
-!freeglut.lib
-!glew32.lib
-*.ncb
+
+# Executables
+*.exe
+*.out
+*.app
+
+# IDE / Build systems
+.vscode/
+.vs/
+*.sln.docstates
 *.suo
-*.vcproj.*.*.user
-*.sdf
-*.opensdf
-#
-# anothre stuff
-#
-*.bak
+*.user
+build/
+bin/
+lib/
+libs/
+CMakeLists.txt.user
+.DS_Store

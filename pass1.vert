@@ -1,32 +1,32 @@
-#version 120
-//
-// pass1.vert
-//
-
-varying vec4 ambient;                                                 // ŠÂ‹«Œõ‚Ì”½ËŒõ A
-varying vec4 diffuse;                                                 // ŠgU”½ËŒõ D
-varying vec4 specular;                                                // ‹¾–Ê”½ËŒõ S
-
-void main(void)
-{
-  vec3 position = vec3(gl_ModelViewMatrix * gl_Vertex);
-  vec3 normal = normalize(gl_NormalMatrix * gl_Normal);
-  
-  vec3 light = normalize(gl_LightSource[0].position.xyz - position);  // ‚»‚Ì“_‚©‚çŒõŒ¹‚ÉŒü‚©‚¤ŒõüƒxƒNƒgƒ‹ L
-  vec3 view = -normalize(position);                                   // ‚»‚Ì“_‚©‚ç‹“_‚ÉŒü‚©‚¤‹üƒxƒNƒgƒ‹ V
-  vec3 halfway = normalize(light + view);                             // ’†ŠÔƒxƒNƒgƒ‹ H
-  
-  float nl = dot(normal, light);
-  float nh = pow(dot(normal, halfway), gl_FrontMaterial.shininess);
-
-  // ŠÂ‹«Œõ
-  ambient = gl_FrontMaterial.ambient * gl_LightSource[0].ambient;
-  
-  // ŠgU”½ËŒõ
-  diffuse = gl_FrontMaterial.diffuse * vec4(vec3(nl), 1.0) * gl_LightSource[0].diffuse;
-
-  // ‹¾–Ê”½ËŒõ
-  specular = gl_FrontMaterial.specular * vec4(vec3(nh), 1.0) * gl_LightSource[0].specular;
-
-  gl_Position = ftransform();                                         // ’¸“_ˆÊ’u‚ÌÀ•W•ÏŠ·
-}
+#version 120
+//
+// pass1.vert
+//
+
+varying vec4 ambient;                                                 // ç’°å¢ƒå…‰ã®åå°„å…‰ A
+varying vec4 diffuse;                                                 // æ‹¡æ•£åå°„å…‰ D
+varying vec4 specular;                                                // é¡é¢åå°„å…‰ S
+
+void main(void)
+{
+  vec3 position = vec3(gl_ModelViewMatrix * gl_Vertex);
+  vec3 normal = normalize(gl_NormalMatrix * gl_Normal);
+  
+  vec3 light = normalize(gl_LightSource[0].position.xyz - position);  // ãã®ç‚¹ã‹ã‚‰å…‰æºã«å‘ã‹ã†å…‰ç·šãƒ™ã‚¯ãƒˆãƒ« L
+  vec3 view = -normalize(position);                                   // ãã®ç‚¹ã‹ã‚‰è¦–ç‚¹ã«å‘ã‹ã†è¦–ç·šãƒ™ã‚¯ãƒˆãƒ« V
+  vec3 halfway = normalize(light + view);                             // ä¸­é–“ãƒ™ã‚¯ãƒˆãƒ« H
+  
+  float nl = dot(normal, light);
+  float nh = pow(dot(normal, halfway), gl_FrontMaterial.shininess);
+
+  // ç’°å¢ƒå…‰
+  ambient = gl_FrontMaterial.ambient * gl_LightSource[0].ambient;
+  
+  // æ‹¡æ•£åå°„å…‰
+  diffuse = gl_FrontMaterial.diffuse * vec4(vec3(nl), 1.0) * gl_LightSource[0].diffuse;
+
+  // é¡é¢åå°„å…‰
+  specular = gl_FrontMaterial.specular * vec4(vec3(nh), 1.0) * gl_LightSource[0].specular;
+
+  gl_Position = ftransform();                                         // é ‚ç‚¹ä½ç½®ã®åº§æ¨™å¤‰æ›
+}

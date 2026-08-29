@@ -1,6 +1,16 @@
+ï»¿//
+// glsl.h
+//
+#ifndef GLSL_H
+#define GLSL_H
+
+#include <GL/glew.h>
+
 /*
-** ƒVƒF[ƒ_ƒ\[ƒXƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ
+** ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚½ãƒ¼ã‚¹ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿
 */
 extern int readShaderSource(GLuint shader, const char *name);
 extern void printShaderInfoLog(GLuint shader);
 extern void printProgramInfoLog(GLuint program);
+
+#endif

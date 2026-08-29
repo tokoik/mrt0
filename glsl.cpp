@@ -1,27 +1,18 @@
-/*
-** ƒVƒF[ƒ_ƒ\[ƒXƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ
-*/
+ï»¿//
+// glsl.cpp
+//
 #include <iostream>
 #include <fstream>
-
-#if defined(WIN32)
-#  include "glew.h"
-#  include <GL/gl.h>
-#elif defined(__APPLE__) || defined(MACOSX)
-#  include <OpenGL/gl.h>
-#else
-#  define GL_GLEXT_PROTOTYPES
-#  include <GL/gl.h>
-#endif
+#include <vector>
 
 #include "glsl.h"
 
 /*
-** ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ğƒƒ‚ƒŠ‚É“Ç‚İ‚Ş
+** ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’èª­ã¿è¾¼ã‚€
 */
 int readShaderSource(GLuint shader, const char *name)
 {
-  int ret; // I—¹ƒXƒe[ƒ^ƒXi”ñ 0 ‚È‚çƒGƒ‰[j
+  int ret; // çµ‚äº†ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ï¼ˆé 0 ãªã‚‰ã‚¨ãƒ©ãƒ¼ï¼‰
     
   std::ifstream file(name, std::ios::binary);
   if (file.fail()) {
@@ -30,31 +21,31 @@ int readShaderSource(GLuint shader, const char *name)
   }
   else {
 
-    // ƒtƒ@ƒCƒ‹‚Ì––”ö‚ÉˆÚ“®‚µŒ»İˆÊ’ui‚Â‚Ü‚èƒtƒ@ƒCƒ‹ƒTƒCƒYj‚ğ“¾‚é
+    // ãƒ•ã‚¡ã‚¤ãƒ«ã®æœ«å°¾ã«ç§»å‹•ã—ç¾åœ¨ä½ç½®ï¼ˆã¤ã¾ã‚Šãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºï¼‰ã‚’å¾—ã‚‹
     file.seekg(0L, std::ios::end);
     GLsizei length = file.tellg();
     
-    // ƒtƒ@ƒCƒ‹ƒTƒCƒY‚Ìƒƒ‚ƒŠ‚ğŠm•Û
+    // ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºã®ãƒ¡ãƒ¢ãƒªã‚’ç¢ºä¿
     const GLchar *source = new GLchar[length];
 
-    // ƒtƒ@ƒCƒ‹‚ğæ“ª‚©‚ç“Ç‚İ‚Ş
+    // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’å…ˆé ­ã‹ã‚‰èª­ã¿è¾¼ã‚€
     file.seekg(0L, std::ios::beg);
     file.read((char *)source, length);
     
     if (file.bad()) {
 
-      // ‚¤‚Ü‚­“Ç‚İ‚ß‚È‚©‚Á‚½
+      // ã†ã¾ãèª­ã¿è¾¼ã‚ãªã‹ã£ãŸ
       std::cerr << "Could not read file: " << name << std::endl;
       ret = -1;
     }
     else {
 
-      // ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ÌƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg‚Ö‚Ì“Ç‚İ‚İ
+      // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¸ã®èª­ã¿è¾¼ã¿
       glShaderSource(shader, 1, &source, &length);
       ret = 0;
     }
     
-    // “Ç‚İ‚İ‚Ég‚Á‚½ƒƒ‚ƒŠ‚ğŠJ•ú‚·‚é
+    // èª­ã¿è¾¼ã¿ã«ä½¿ã£ãŸãƒ¡ãƒ¢ãƒªã‚’é–‹æ”¾ã™ã‚‹
     delete[] source;
   }
     
@@ -62,17 +53,17 @@ int readShaderSource(GLuint shader, const char *name)
 }
 
 /*
-** ƒVƒF[ƒ_‚Ìî•ñ‚ğ•\¦‚·‚é
+** ã‚·ã‚§ãƒ¼ãƒ€ã®æƒ…å ±ã‚’è¡¨ç¤ºã™ã‚‹
 */
 void printShaderInfoLog(GLuint shader)
 {
-  // ƒVƒF[ƒ_‚ÌƒRƒ“ƒpƒCƒ‹‚ÌƒƒO‚Ì’·‚³‚ğæ“¾‚·‚é
+  // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«æ™‚ã®ãƒ­ã‚°ã®é•·ã•ã‚’å–å¾—ã™ã‚‹
   GLsizei bufSize;
   glGetShaderiv(shader, GL_INFO_LOG_LENGTH , &bufSize);
   
   if (bufSize > 1) {
     
-    // ƒVƒF[ƒ_‚ÌƒRƒ“ƒpƒCƒ‹‚ÌƒƒO‚Ì“à—e‚ğæ“¾‚·‚é
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«æ™‚ã®ãƒ­ã‚°ã®å†…å®¹ã‚’å–å¾—ã™ã‚‹
     GLchar *infoLog = new GLchar[bufSize];
     GLsizei length;
     glGetShaderInfoLog(shader, bufSize, &length, infoLog);
@@ -82,17 +73,17 @@ void printShaderInfoLog(GLuint shader)
 }
 
 /*
-** ƒvƒƒOƒ‰ƒ€‚Ìî•ñ‚ğ•\¦‚·‚é
+** ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®æƒ…å ±ã‚’è¡¨ç¤ºã™ã‚‹
  */
 void printProgramInfoLog(GLuint program)
 {
-  // ƒVƒF[ƒ_‚ÌƒŠƒ“ƒN‚ÌƒƒO‚Ì’·‚³‚ğæ“¾‚·‚é
+  // ã‚·ã‚§ãƒ¼ãƒ€ã®ãƒªãƒ³ã‚¯æ™‚ã®ãƒ­ã‚°ã®é•·ã•ã‚’å–å¾—ã™ã‚‹
   GLsizei bufSize;
   glGetProgramiv(program, GL_INFO_LOG_LENGTH , &bufSize);
   
   if (bufSize > 1) {
     
-    // ƒVƒF[ƒ_‚ÌƒŠƒ“ƒN‚ÌƒƒO‚Ì“à—e‚ğæ“¾‚·‚é
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ãƒªãƒ³ã‚¯æ™‚ã®ãƒ­ã‚°ã®å†…å®¹ã‚’å–å¾—ã™ã‚‹
     GLchar *infoLog = new GLchar[bufSize];
     GLsizei length;
     glGetProgramInfoLog(program, bufSize, &length, infoLog);

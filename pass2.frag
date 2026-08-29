@@ -1,18 +1,18 @@
-#version 120
-//
-// pass2.frag
-//
-
-uniform sampler2D diffuse;              // ŠgU”½ËŒõ‚ÌƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg
-uniform sampler2D specular;             // ‹¾–Ê”½ËŒõ‚ÌƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg
-uniform sampler2D ambient;              // ŠÂ‹«Œõ‚ÌƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg
-varying vec2 texcoord;                  // ƒeƒNƒXƒ`ƒƒÀ•W
-
-void main(void)
-{
-  vec4 d = texture2D(diffuse, texcoord);
-  vec4 s = texture2D(specular, texcoord);
-  vec4 a = texture2D(ambient, texcoord);
-  
-  gl_FragColor = d + s + a;
-}
+#version 120
+//
+// pass2.frag
+//
+
+uniform sampler2D diffuse;              // æ‹¡æ•£åå°„å…‰ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆ
+uniform sampler2D specular;             // é¡é¢åå°„å…‰ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆ
+uniform sampler2D ambient;              // ç’°å¢ƒå…‰ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆ
+varying vec2 texcoord;                  // ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™
+
+void main(void)
+{
+  vec4 d = texture2D(diffuse, texcoord);
+  vec4 s = texture2D(specular, texcoord);
+  vec4 a = texture2D(ambient, texcoord);
+  
+  gl_FragColor = d + s + a;
+}

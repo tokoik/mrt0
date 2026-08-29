@@ -1,54 +1,63 @@
+ï»¿//
+// main1.cpp
+//
+#if defined(_WIN32)
+#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
+#  ifndef _CRT_SECURE_NO_WARNINGS
+#    define _CRT_SECURE_NO_WARNINGS
+#  endif
+#  ifndef _USE_MATH_DEFINES
+#    define _USE_MATH_DEFINES
+#  endif
+#endif
+
 #include <cstdio>
 #include <cstdlib>
 
-#if defined(WIN32)
-//#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
-#  pragma comment(lib, "glew32.lib")
-#  include "glew.h"
-#  include "glut.h"
-#elif defined(__APPLE__) || defined(MACOSX)
+#include <GL/glew.h>
+#if defined(__APPLE__)
+#  define GL_SILENCE_DEPRECATION
 #  include <GLUT/glut.h>
 #else
-#  define GL_GLEXT_PROTOTYPES
-#  include <GL/glut.h>
+#  include <GL/freeglut.h>
 #endif
 
-static int width, height;   // ƒXƒNƒŠ[ƒ“‚Ì•‚Æ‚‚³
+static int width, height;   // ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã®å¹…ã¨é«˜ã•
 
-#define FBOWIDTH  512       // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚Ì•
-#define FBOHEIGHT 512       // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚Ì‚‚³
+#define FBOWIDTH  512       // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å¹…
+#define FBOHEIGHT 512       // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®é«˜ã•
 
-static GLuint fb;           // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
-static GLuint cb;           // ƒJƒ‰[ƒoƒbƒtƒ@—p‚ÌƒeƒNƒXƒ`ƒƒ
-static GLuint rb;           // ƒfƒvƒXƒoƒbƒtƒ@—p‚ÌƒŒƒ“ƒ_[ƒoƒbƒtƒ@
+static GLuint fb;           // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+static GLuint cb;           // ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ç”¨ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£
+static GLuint rb;           // ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ç”¨ã®ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡
 
-static GLuint sb;           // ‹¾–Ê”½ËŒõ
-static GLuint ab;           // ŠÂ‹«Œõ‚Ì”½ËŒõ
+static GLuint sb;           // é¡é¢åå°„å…‰
+static GLuint ab;           // ç’°å¢ƒå…‰ã®åå°„å…‰
 
 /*
-** ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg
+** ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 */
 #include "glsl.h"
 static GLuint pass1, pass2;
 static GLint diffuse, specular, ambient;
 
 /*
-** ƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚Ì“Ç‚İ‚İ
+** ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®èª­ã¿è¾¼ã¿
 */
 static GLuint loadShader(const char *vert, const char *frag)
 {
-  // ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg‚Ìì¬
+  // ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ä½œæˆ
   GLuint vertShader = glCreateShader(GL_VERTEX_SHADER);
   GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
   
-  // ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚Ì“Ç‚İ‚İ
+  // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®èª­ã¿è¾¼ã¿
   if (readShaderSource(vertShader, vert)) exit(1);
   if (readShaderSource(fragShader, frag)) exit(1);
   
-  // ƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚ÌƒRƒ“ƒpƒCƒ‹^ƒŠƒ“ƒNŒ‹‰Ê‚ğ“¾‚é•Ï”
+  // ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ï¼ãƒªãƒ³ã‚¯çµæœã‚’å¾—ã‚‹å¤‰æ•°
   GLint compiled, linked;
 
-  // ƒo[ƒeƒbƒNƒXƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ÌƒRƒ“ƒpƒCƒ‹
+  // ãƒãƒ¼ãƒ†ãƒƒã‚¯ã‚¹ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«
   glCompileShader(vertShader);
   glGetShaderiv(vertShader, GL_COMPILE_STATUS, &compiled);
   printShaderInfoLog(vertShader);
@@ -57,7 +66,7 @@ static GLuint loadShader(const char *vert, const char *frag)
     exit(1);
   }
   
-  // ƒtƒ‰ƒOƒƒ“ƒgƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ÌƒRƒ“ƒpƒCƒ‹
+  // ãƒ•ãƒ©ã‚°ãƒ¡ãƒ³ãƒˆã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«
   glCompileShader(fragShader);
   glGetShaderiv(fragShader, GL_COMPILE_STATUS, &compiled);
   printShaderInfoLog(fragShader);
@@ -66,18 +75,18 @@ static GLuint loadShader(const char *vert, const char *frag)
     exit(1);
   }
   
-  // ƒvƒƒOƒ‰ƒ€ƒIƒuƒWƒFƒNƒg‚Ìì¬
+  // ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ä½œæˆ
   GLuint gl2Program = glCreateProgram();
   
-  // ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg‚ÌƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚Ö‚Ì“o˜^
+  // ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã¸ã®ç™»éŒ²
   glAttachShader(gl2Program, vertShader);
   glAttachShader(gl2Program, fragShader);
   
-  // ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg‚Ìíœ
+  // ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å‰Šé™¤
   glDeleteShader(vertShader);
   glDeleteShader(fragShader);
   
-  // ƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚ÌƒŠƒ“ƒN
+  // ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ãƒªãƒ³ã‚¯
   glLinkProgram(gl2Program);
   glGetProgramiv(gl2Program, GL_LINK_STATUS, &linked);
   printProgramInfoLog(gl2Program);
@@ -90,12 +99,12 @@ static GLuint loadShader(const char *vert, const char *frag)
 }
 
 /*
-** ‰Šú‰»
+** åˆæœŸåŒ–
 */
 static void init(void)
 {
 #if defined(WIN32)
-  // GLEW ‚Ì‰Šú‰»
+  // GLEW ã®åˆæœŸåŒ–
   GLenum err = glewInit();
   if (err != GLEW_OK) {
     fprintf(stderr, "Error: %s\n", glewGetErrorString(err));
@@ -103,16 +112,16 @@ static void init(void)
   }
 #endif
 
-  // ƒVƒF[ƒ_ƒvƒƒOƒ‰ƒ€‚Ìì¬
+  // ã‚·ã‚§ãƒ¼ãƒ€ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ä½œæˆ
   pass1 = loadShader("pass1.vert", "pass1.frag");
   pass2 = loadShader("pass2.vert", "pass2.frag");
 
-  // pass2 ƒVƒF[ƒ_‚Ì uniform •Ï”‚ÌêŠ‚ğ“¾‚é
+  // pass2 ã‚·ã‚§ãƒ¼ãƒ€ã® uniform å¤‰æ•°ã®å ´æ‰€ã‚’å¾—ã‚‹
   diffuse = glGetUniformLocation(pass2, "diffuse");
   specular = glGetUniformLocation(pass2, "specular");
   ambient = glGetUniformLocation(pass2, "ambient");
 
-  // ƒJƒ‰[ƒoƒbƒtƒ@—p‚ÌƒeƒNƒXƒ`ƒƒ‚ğ—pˆÓ‚·‚é
+  // ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ç”¨ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ç”¨æ„ã™ã‚‹
   glGenTextures(1, &cb);
   glBindTexture(GL_TEXTURE_2D, cb);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, FBOWIDTH, FBOHEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
@@ -122,7 +131,7 @@ static void init(void)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  // ‹¾–Ê”½ËŒõ‚ğŠi”[‚·‚éƒeƒNƒXƒ`ƒƒ‚ğ—pˆÓ‚·‚é
+  // é¡é¢åå°„å…‰ã‚’æ ¼ç´ã™ã‚‹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ç”¨æ„ã™ã‚‹
   glGenTextures(1, &sb);
   glBindTexture(GL_TEXTURE_2D, sb);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, FBOWIDTH, FBOHEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
@@ -132,7 +141,7 @@ static void init(void)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  // ŠÂ‹«Œõ‚Ì”½ËŒõ‚ğŠi”[‚·‚éƒeƒNƒXƒ`ƒƒ‚ğ—pˆÓ‚·‚é
+  // ç’°å¢ƒå…‰ã®åå°„å…‰ã‚’æ ¼ç´ã™ã‚‹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ç”¨æ„ã™ã‚‹
   glGenTextures(1, &ab);
   glBindTexture(GL_TEXTURE_2D, ab);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, FBOWIDTH, FBOHEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
@@ -142,97 +151,97 @@ static void init(void)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  // ƒfƒvƒXƒoƒbƒtƒ@—p‚ÌƒŒƒ“ƒ_[ƒoƒbƒtƒ@‚ğ—pˆÓ‚·‚é
+  // ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ç”¨ã®ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚’ç”¨æ„ã™ã‚‹
   glGenRenderbuffersEXT(1, &rb);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, rb);
   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT, FBOWIDTH, FBOHEIGHT);
   glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, 0);
 
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğì¬‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹
   glGenFramebuffersEXT(1, &fb);
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, fb);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÉƒJƒ‰[ƒoƒbƒtƒ@‚Æ‚µ‚ÄƒeƒNƒXƒ`ƒƒ‚ğŒ‹‡‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ã¨ã—ã¦ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’çµåˆã™ã‚‹
   glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, cb, 0);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÉŠgU”½ËŒõ‚ÌŠi”[æ‚ÌƒeƒNƒXƒ`ƒƒ‚ğŒ‹‡‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«æ‹¡æ•£åå°„å…‰ã®æ ¼ç´å…ˆã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’çµåˆã™ã‚‹
   glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT1_EXT, GL_TEXTURE_2D, sb, 0);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÉŠÂ‹«Œõ‚Ì”½ËŒõ‚ÌŠi”[æ‚ÌƒeƒNƒXƒ`ƒƒ‚ğŒ‹‡‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ç’°å¢ƒå…‰ã®åå°„å…‰ã®æ ¼ç´å…ˆã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’çµåˆã™ã‚‹
   glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT2_EXT, GL_TEXTURE_2D, ab, 0);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÉƒfƒvƒXƒoƒbƒtƒ@‚Æ‚µ‚ÄƒŒƒ“ƒ_[ƒoƒbƒtƒ@‚ğŒ‹‡‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ã¨ã—ã¦ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒãƒƒãƒ•ã‚¡ã‚’çµåˆã™ã‚‹
   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, rb);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÌŒ‹‡‚ğ‰ğœ‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®çµåˆã‚’è§£é™¤ã™ã‚‹
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
-  // ”wŒiF
+  // èƒŒæ™¯è‰²
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-  // ŒõŒ¹
+  // å…‰æº
   glEnable(GL_LIGHT0);
 }
 
 /*
-** ƒŒƒ“ƒ_[ƒ^[ƒQƒbƒg‚ÌƒŠƒXƒg
+** ãƒ¬ãƒ³ãƒ€ãƒ¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®ãƒªã‚¹ãƒˆ
 */
 static const GLenum bufs[] = {
-  GL_COLOR_ATTACHMENT0_EXT, //   ƒJƒ‰[ƒoƒbƒtƒ@iŠgU”½ËŒõj
-  GL_COLOR_ATTACHMENT1_EXT, //   ‹¾–Ê”½ËŒõ
-  GL_COLOR_ATTACHMENT2_EXT, //   ŠÂ‹«Œõ‚Ì”½ËŒõ
+  GL_COLOR_ATTACHMENT0_EXT, //   ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ï¼ˆæ‹¡æ•£åå°„å…‰ï¼‰
+  GL_COLOR_ATTACHMENT1_EXT, //   é¡é¢åå°„å…‰
+  GL_COLOR_ATTACHMENT2_EXT, //   ç’°å¢ƒå…‰ã®åå°„å…‰
 };
 
 /*
-** ‰æ–Ê•\¦
+** ç”»é¢è¡¨ç¤º
 */
 static void display(void)
 {
-  // “§‹•ÏŠ·s—ñ‚Ìİ’è
+  // é€è¦–å¤‰æ›è¡Œåˆ—ã®è¨­å®š
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   gluPerspective(30.0, (GLdouble)width / (GLdouble)height, 1.0, 10.0);
 
-  // ƒ‚ƒfƒ‹ƒrƒ…[•ÏŠ·s—ñ‚Ìİ’è
+  // ãƒ¢ãƒ‡ãƒ«ãƒ“ãƒ¥ãƒ¼å¤‰æ›è¡Œåˆ—ã®è¨­å®š
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
   gluLookAt(3.0, 4.0, 5.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
   
-  // ƒrƒ…[ƒ|[ƒg‚Ìİ’è
+  // ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã®è¨­å®š
   glViewport(0, 0, FBOWIDTH, FBOHEIGHT);
 
-  // ‰B–ÊÁ‹‚ğ—LŒø‚É‚·‚é
+  // éš é¢æ¶ˆå»ã‚’æœ‰åŠ¹ã«ã™ã‚‹
   glEnable(GL_DEPTH_TEST);
 
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŒ‹‡‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’çµåˆã™ã‚‹
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, fb);
 
-  // ƒŒƒ“ƒ_[ƒ^[ƒQƒbƒg‚ğw’è‚·‚é
+  // ãƒ¬ãƒ³ãƒ€ãƒ¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’æŒ‡å®šã™ã‚‹
   glDrawBuffers(sizeof bufs / sizeof bufs[0], bufs);
   
-  // pass1 ƒVƒF[ƒ_‚ğ—LŒø‚É‚·‚é
+  // pass1 ã‚·ã‚§ãƒ¼ãƒ€ã‚’æœ‰åŠ¹ã«ã™ã‚‹
   glUseProgram(pass1);
   
-  // ƒJƒ‰[ƒoƒbƒtƒ@‚ÆƒfƒvƒXƒoƒbƒtƒ@‚ğƒNƒŠƒA
+  // ã‚«ãƒ©ãƒ¼ãƒãƒƒãƒ•ã‚¡ã¨ãƒ‡ãƒ—ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   
-  // ƒV[ƒ“‚Ì•`‰æ
+  // ã‚·ãƒ¼ãƒ³ã®æç”»
   glutSolidTeapot(1.0);
   glFlush();
 
-  // ƒŒƒ“ƒ_[ƒ^[ƒQƒbƒg‚ğŒ³‚É–ß‚·
+  // ãƒ¬ãƒ³ãƒ€ãƒ¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’å…ƒã«æˆ»ã™
   glDrawBuffer(GL_FRONT);
   
-  // ƒtƒŒ[ƒ€ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÌŒ‹‡‚ğ‰ğœ‚·‚é
+  // ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®çµåˆã‚’è§£é™¤ã™ã‚‹
   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 
-  // ƒrƒ…[ƒ|[ƒg‚ÍƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY‚É‡‚í‚¹‚é
+  // ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¯ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚ºã«åˆã‚ã›ã‚‹
   glViewport(0, 0, width, height);
 
-  // ‰B–ÊÁ‹ˆ—‚Ís‚í‚È‚¢
+  // éš é¢æ¶ˆå»å‡¦ç†ã¯è¡Œã‚ãªã„
   glDisable(GL_DEPTH_TEST);
 
-  // ƒeƒNƒXƒ`ƒƒƒ}ƒbƒsƒ“ƒO‚ğ—LŒø‚É‚·‚é
+  // ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒãƒƒãƒ”ãƒ³ã‚°ã‚’æœ‰åŠ¹ã«ã™ã‚‹
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, cb);
   glActiveTexture(GL_TEXTURE1);
@@ -240,15 +249,15 @@ static void display(void)
   glActiveTexture(GL_TEXTURE2);
   glBindTexture(GL_TEXTURE_2D, ab);
 
-  // pass2 ƒVƒF[ƒ_‚ğ—LŒø‚É‚·‚é
+  // pass2 ã‚·ã‚§ãƒ¼ãƒ€ã‚’æœ‰åŠ¹ã«ã™ã‚‹
   glUseProgram(pass2);
   
-  // uniform •Ï”‚É’l (ƒeƒNƒXƒ`ƒƒƒ†ƒjƒbƒg”Ô†) ‚ğİ’è‚·‚é
+  // uniform å¤‰æ•°ã«å€¤ (ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ¦ãƒ‹ãƒƒãƒˆç•ªå·) ã‚’è¨­å®šã™ã‚‹
   glUniform1i(diffuse, 0);
   glUniform1i(specular, 1);
   glUniform1i(ambient, 2);
 
-  // ³•ûŒ`‚ğ•`‚­
+  // æ­£æ–¹å½¢ã‚’æã
   glBegin(GL_TRIANGLE_FAN);
   glVertex2d(-1.0, -1.0);
   glVertex2d( 1.0, -1.0);
@@ -256,24 +265,24 @@ static void display(void)
   glVertex2d(-1.0,  1.0);
   glEnd();
 
-  // ƒVƒF[ƒ_‚ğ–³Œø‚É‚·‚é
+  // ã‚·ã‚§ãƒ¼ãƒ€ã‚’ç„¡åŠ¹ã«ã™ã‚‹
   glUseProgram(0);
   
   glFlush();
 }
 
 /*
-** ƒEƒBƒ“ƒhƒEƒTƒCƒY‚Ì•ÏX
+** ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚µã‚¤ã‚ºã®å¤‰æ›´
 */
 static void resize(int w, int h)
 {
-  // ƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY‚ğ•Û‘¶‚·‚é
+  // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚ºã‚’ä¿å­˜ã™ã‚‹
   width = w;
   height = h;
 }
 
 /*
-** ƒL[ƒ{[ƒh‘€ì
+** ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰æ“ä½œ
 */
 static void keyboard(unsigned char key, int x, int y)
 {
@@ -281,7 +290,7 @@ static void keyboard(unsigned char key, int x, int y)
   case 'q':
   case 'Q':
   case '\033':
-    // ESC ‚© q ‚© Q ‚ğƒ^ƒCƒv‚µ‚½‚çI—¹
+    // ESC ã‹ q ã‹ Q ã‚’ã‚¿ã‚¤ãƒ—ã—ãŸã‚‰çµ‚äº†
     exit(0);
   default:
     break;
@@ -289,7 +298,7 @@ static void keyboard(unsigned char key, int x, int y)
 }
 
 /*
-** ƒƒCƒ“ƒvƒƒOƒ‰ƒ€
+** ãƒ¡ã‚¤ãƒ³ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
 */
 int main(int argc, char *argv[])
 {
