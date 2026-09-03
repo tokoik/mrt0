@@ -10,7 +10,7 @@
 
 本プログラムは、以下のブログ記事の解説のために提供されています。
 
-- [MRT による複数ターゲットへのレンダリング](https://tokoik.github.io/blog/2010/12/08/glsl.html)
+- [MRT による複数ターゲットへのレンダリング](https://tokoik.github.io/blog/2010-12-08.html)
 
 
 ## 動作環境
